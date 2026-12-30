@@ -13,8 +13,8 @@ const FALLBACK_PROJECTS = [
     "accent": "#f472b6",
     "accent2": "#fbbf24",
     "artType": "voxel",
-    "thumb": "",
-    "preview": ""
+    "thumb": "projects/sakura-pagoda/thumb.jpg",
+    "preview": "projects/sakura-pagoda/preview.mp4"
   },
   {
     "slug": "koi-pond",
@@ -659,10 +659,11 @@ function createMediaNode(proj) {
   if (proj.preview) {
     const video = document.createElement("video");
     video.src = proj.preview;
+    if (proj.thumb) video.poster = proj.thumb;
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
-    video.preload = "none";
+    video.preload = "metadata";
     wrap.appendChild(video);
   }
 
@@ -780,6 +781,19 @@ function ensureGridBuilt() {
   });
 }
 
+function syncActiveVideos() {
+  for (const slot of state.slots) {
+    const v = slot.el.querySelector("video");
+    if (!v) continue;
+    const shouldPlay = !viewerOpen && state.view === "ring" && slot.el.classList.contains("is-active");
+    if (shouldPlay) {
+      if (v.paused) v.play().catch(() => {});
+    } else if (!v.paused) {
+      v.pause();
+    }
+  }
+}
+
 function updateSlots() {
   const n = state.projects.length;
   if (n === 0 || state.slots.length === 0) return;
@@ -803,6 +817,7 @@ function updateSlots() {
     slot.el.style.pointerEvents = absOff < 1.8 ? "auto" : "none";
     slot.el.classList.toggle("is-active", absOff < 0.35);
   }
+  syncActiveVideos();
 }
 
 function buildGallery() {
@@ -1148,6 +1163,7 @@ function openProject(slug, pushHash = true) {
 
   activeSlug = slug;
   viewerOpen = true;
+  syncActiveVideos();
   viewerEl.classList.add("is-open");
   viewerEl.setAttribute("aria-hidden", "false");
   document.body.classList.add("viewer-open");
@@ -1163,6 +1179,7 @@ function closeProject(updateHash = true) {
   }
   activeSlug = null;
   viewerOpen = false;
+  syncActiveVideos();
   viewerEl.classList.remove("is-open");
   viewerEl.setAttribute("aria-hidden", "true");
   document.body.classList.remove("viewer-open");

@@ -429,7 +429,7 @@ body.grid-active {
   transition: opacity 0.35s ease;
 }
 
-.card-3d.is-active:hover .card-media video,
+.card-3d.is-active .card-media video,
 .grid-card:hover .card-media video {
   opacity: 1;
 }
