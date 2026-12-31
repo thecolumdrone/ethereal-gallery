@@ -27,6 +27,7 @@
     "accent": "#f472b6",
     "accent2": "#fbbf24",
     "artType": "voxel",
-    "live": true
+    "live": true,
+    "previewPage": "./projects/sakura-pagoda/preview.html"
   }
 ]

@@ -47,11 +47,3 @@ canvas {
 .toggle-thumb {
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
-/* Clean full-bleed mode when rendered inside gallery preview card */
-.is-preview #loader,
-.is-preview .fixed.top-16,
-.is-preview .fixed.top-4.right-4,
-.is-preview .fixed.bottom-4 {
-  display: none !important;
-}

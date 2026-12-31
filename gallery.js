@@ -28,7 +28,8 @@ const FALLBACK_PROJECTS = [
     "accent": "#f472b6",
     "accent2": "#fbbf24",
     "artType": "voxel",
-    "live": true
+    "live": true,
+    "previewPage": "./projects/sakura-pagoda/preview.html"
   }
 ];
 
@@ -603,7 +604,7 @@ function createMediaNode(proj, allowLive = true) {
     iframe.title = `${proj.title} live preview`;
     iframe.setAttribute("tabindex", "-1");
     iframe.setAttribute("aria-hidden", "true");
-    iframe.src = `${projectUrl(proj.slug)}?preview=1`;
+    iframe.src = proj.previewPage || `${projectUrl(proj.slug)}?preview=1`;
     iframe.addEventListener("load", () => {
       const delay = proj.slug === "sakura-pagoda" ? 380 : 100;
       setTimeout(() => {
@@ -651,18 +652,20 @@ function mountSlotIframe(slot) {
   const liveWrap = document.createElement("div");
   liveWrap.className = "card-live-preview";
 
+  const getPreviewUrl = (p) => p.previewPage || `${projectUrl(p.slug)}?preview=1`;
+
   const iframe = document.createElement("iframe");
   iframe.title = `${proj.title} live preview`;
   iframe.setAttribute("tabindex", "-1");
   iframe.setAttribute("aria-hidden", "true");
-  iframe.src = `${projectUrl(proj.slug)}?preview=1`;
+  iframe.src = getPreviewUrl(proj);
 
   const cardW = slot.el.clientWidth || 480;
   iframe.style.transform = `scale(${(cardW / 1280).toFixed(4)})`;
 
   iframe.addEventListener("load", () => {
     if (slot.iframe !== iframe) return;
-    const delay = proj.slug === "sakura-pagoda" ? 380 : 100;
+    const delay = proj.previewPage ? 160 : 100;
     setTimeout(() => {
       if (slot.iframe === iframe && liveWrap.isConnected) {
         liveWrap.classList.add("is-visible");
@@ -849,14 +852,14 @@ function updateSlots() {
     slot.el.classList.toggle("is-active", absOff < 0.35);
 
     const isFront = absOff < 1.35;
+    const isPreload = absOff < 2.35; // 1 buffer card ahead & 1 behind the 3 on screen
     if (isFront !== slot.isFront) {
       slot.isFront = isFront;
       slot.el.classList.toggle("is-front", isFront);
     }
 
     if (isFront) {
-      // Never mount a heavy iframe mid-turn (prevents main-thread stalls during rotation);
-      // mount smoothly once the ring is settled, while keeping already-mounted iframes live.
+      // Mount lazily when settled so rotation never stalls; keep already-mounted live
       if (!slot.iframe && !state.tween.active && !state.isDragging) {
         mountSlotIframe(slot);
       }
@@ -865,14 +868,22 @@ function updateSlots() {
         slot.playing = shouldPlay;
         notifyFrameVisibility(slot.iframe, shouldPlay);
       }
+    } else if (isPreload) {
+      // Pre-load the 1 next & 1 behind cards while settled, kept paused until rotated in
+      if (!slot.iframe && !state.tween.active && !state.isDragging) {
+        mountSlotIframe(slot);
+      }
+      if (slot.iframe && slot.playing) {
+        slot.playing = false;
+        notifyFrameVisibility(slot.iframe, false);
+      }
     } else if (slot.iframe) {
-      // Immediately pause off-screen slots (strictly only 3 playing at once);
-      // unmount only once well behind the camera so quick back/forth toggles don't rebuild.
+      // Pause immediately; unmount once hidden well behind the camera
       if (slot.playing) {
         slot.playing = false;
         notifyFrameVisibility(slot.iframe, false);
       }
-      if (absOff > 3.2) {
+      if (absOff > 2.8) {
         unmountSlotIframe(slot);
       }
     }
