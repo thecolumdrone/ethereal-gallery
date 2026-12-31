@@ -1,6 +1,21 @@
 // Fallback manifest used only if opened directly via file:// where fetch() is blocked by CORS.
 const FALLBACK_PROJECTS = [
   {
+    "slug": "cosmic-whale",
+    "title": "Cosmic Whale",
+    "subtitle": "Procedural wireframe whale gliding through a drifting nebula, twinkling starfield & constellations.",
+    "tags": [
+      "Three.js",
+      "GLSL",
+      "Procedural"
+    ],
+    "date": "2026-12",
+    "accent": "#38bdf8",
+    "accent2": "#a78bfa",
+    "artType": "cosmic",
+    "live": true
+  },
+  {
     "slug": "koi-pond",
     "title": "Procedural Koi Pond",
     "subtitle": "12-joint IK spine simulation with river stones, caustics, ripples & feeding.",
