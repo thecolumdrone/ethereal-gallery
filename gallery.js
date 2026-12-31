@@ -614,10 +614,10 @@ function createMediaNode(proj, allowLive = true) {
       }, delay);
     });
 
-    liveWrap.appendChild(iframe);
-    wrap.appendChild(liveWrap);
+  liveWrap.appendChild(iframe);
+  wrap.appendChild(liveWrap);
   }
-
+  wrap._stopLoader = stopPlaceholder;
   return wrap;
 }
 
@@ -739,14 +739,14 @@ function hydrateSlot(slot, projIdx) {
   slot.projIdx = projIdx;
   slot.iframe = null;
   slot.liveWrap = null;
-  slot.stopLoader = null;
   slot.playing = false;
   slot.el.style.setProperty("--card-accent", proj.accent);
 
   const oldMedia = slot.el.querySelector(".card-media");
   if (oldMedia) oldMedia.remove();
-  // Create lightweight shell only; live iframe is mounted lazily for the 3 front slots
+  // Create lightweight shell only; reuse its single rune loader (no duplicate spinners!)
   const media = createMediaNode(proj, false);
+  slot.stopLoader = media._stopLoader || null;
   slot.el.appendChild(media);
 }
 
@@ -855,19 +855,24 @@ function updateSlots() {
     }
 
     if (isFront) {
-      if (!slot.iframe) mountSlotIframe(slot);
+      // Never mount a heavy iframe mid-turn (prevents main-thread stalls during rotation);
+      // mount smoothly once the ring is settled, while keeping already-mounted iframes live.
+      if (!slot.iframe && !state.tween.active && !state.isDragging) {
+        mountSlotIframe(slot);
+      }
       const shouldPlay = !viewerOpen && state.view === "ring";
       if (slot.iframe && slot.playing !== shouldPlay) {
         slot.playing = shouldPlay;
         notifyFrameVisibility(slot.iframe, shouldPlay);
       }
     } else if (slot.iframe) {
-      // Immediately pause off-screen slots; unmount completely once hidden behind the camera
+      // Immediately pause off-screen slots (strictly only 3 playing at once);
+      // unmount only once well behind the camera so quick back/forth toggles don't rebuild.
       if (slot.playing) {
         slot.playing = false;
         notifyFrameVisibility(slot.iframe, false);
       }
-      if (absOff > 2.2) {
+      if (absOff > 3.2) {
         unmountSlotIframe(slot);
       }
     }
@@ -1339,12 +1344,18 @@ function resizeBg() {
 resizeBg();
 window.addEventListener("resize", resizeBg);
 
+let lastTickTime = 0;
+let smoothDolly = 0;
+
 function tick(time) {
   if (viewerOpen) {
+    lastTickTime = time;
     // Pause background canvas & DOM updates while an interactive project fills the screen
     requestAnimationFrame(tick);
     return;
   }
+  const dt = lastTickTime ? Math.min(0.05, Math.max(0.008, (time - lastTickTime) * 0.001)) : 1 / 60;
+  lastTickTime = time;
   const prevPos = state.pos;
 
   if (state.tween.active) {
@@ -1364,10 +1375,11 @@ function tick(time) {
 
   state.velocity = (prevPos - state.pos) * STEP_ANGLE;
 
-  // Subtle cinematic camera dolly: ring gently breathes back while turning,
-  // then glides forward as the active card locks into place.
-  const dollyPull = Math.min(48, Math.abs(state.velocity) * 28);
-  ringEl.style.transform = `translateZ(${-(state.radius + dollyPull).toFixed(2)}px)`;
+  // Time-normalized & smoothed cinematic camera dolly (never spikes on dropped frames)
+  const velPerSec = state.velocity / dt;
+  const targetDolly = Math.min(26, Math.abs(velPerSec) * 0.28);
+  smoothDolly += (targetDolly - smoothDolly) * Math.min(1, dt * 8.5);
+  ringEl.style.transform = `translateZ(${-(state.radius + smoothDolly).toFixed(2)}px)`;
 
   // Carousel-linked counter-rotation on the ivory astrolabe dials
   if (astroOuterEl && astroMidEl && astroInnerEl) {

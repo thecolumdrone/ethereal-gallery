@@ -391,7 +391,7 @@ body.grid-active {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   cursor: pointer;
-  transition: border-color 0.3s ease, opacity 0.3s ease;
+  transition: border-color 0.3s ease;
 }
 
 .card-3d.is-active {
