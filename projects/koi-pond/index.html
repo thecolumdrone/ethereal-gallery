@@ -2,50 +2,109 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Procedural Koi Pond</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at 35% 30%, #ff6b4a33, #07080f 65%);
-      color: #f3f5ff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 24px;
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Procedural Koi Pond — IK Spine Simulation</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script>
+    if (new URLSearchParams(location.search).get("preview") === "1") {
+      document.documentElement.classList.add("is-preview");
     }
-    .box {
-      max-width: 520px;
-      padding: 36px 32px;
-      border-radius: 22px;
-      background: rgba(15, 18, 32, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(14px);
-    }
-    h1 { font-size: 1.7rem; margin-bottom: 10px; }
-    p { color: rgba(226, 232, 255, 0.7); line-height: 1.55; font-size: 0.95rem; margin-bottom: 18px; }
-    code {
-      display: inline-block;
-      font-size: 0.82rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #2dd4bf;
-    }
-  </style>
+  </script>
 </head>
 <body>
-  <div class="box">
-    <h1>Procedural Koi Pond</h1>
-    <p>16-joint kinematic spine simulation with interactive ripples & feeding.</p>
-    <p>Drop your real self-contained <strong>index.html</strong> (and any local assets) into this folder, keeping the back-button script tag at the bottom.</p>
-    <code>projects/koi-pond/index.html</code>
-  </div>
+  <!-- Full-viewport interactive pond canvas -->
+  <canvas id="pond-canvas" aria-label="Interactive Procedural Koi Pond"></canvas>
 
-  <!-- Keep this 1 line at the bottom of every project -->
+  <!-- Minimal top-left museum title badge (offset below gallery back pill) -->
+  <header class="title-badge" aria-hidden="false">
+    <h1>Procedural Koi Pond</h1>
+    <p>IK Spine Simulation</p>
+  </header>
+
+  <!-- Top-right collapsible Controls (minimized by default) -->
+  <aside class="controls-wrapper" aria-label="Pond Controls">
+    <button
+      id="controls-toggle"
+      class="controls-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="controls-panel"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Controls</span>
+    </button>
+
+    <div id="controls-panel" class="controls-panel">
+      <!-- Atmosphere selector -->
+      <div class="control-group">
+        <div class="control-label">
+          <span>Atmosphere</span>
+        </div>
+        <div class="theme-selector" role="radiogroup" aria-label="Time of Day Atmosphere">
+          <button type="button" class="theme-btn active" data-theme="jade" aria-pressed="true">Jade Day</button>
+          <button type="button" class="theme-btn" data-theme="dusk" aria-pressed="false">Amber Dusk</button>
+          <button type="button" class="theme-btn" data-theme="moon" aria-pressed="false">Moonlit</button>
+        </div>
+      </div>
+
+      <!-- Koi count slider -->
+      <div class="control-group">
+        <label class="control-label" for="koi-count-slider">
+          <span>Koi Count</span>
+          <span id="koi-count-value" class="control-value">9</span>
+        </label>
+        <input
+          id="koi-count-slider"
+          class="styled-slider"
+          type="range"
+          min="3"
+          max="15"
+          step="1"
+          value="9"
+        />
+      </div>
+
+      <!-- Visual layer toggles -->
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span>Lily Pads &amp; Lotus</span>
+          <span class="toggle-switch">
+            <input id="toggle-lilies" type="checkbox" checked />
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+
+        <label class="toggle-row">
+          <span>Cherry Petals</span>
+          <span class="toggle-switch">
+            <input id="toggle-petals" type="checkbox" checked />
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+
+        <label class="toggle-row">
+          <span>Ripple Trails</span>
+          <span class="toggle-switch">
+            <input id="toggle-ripples" type="checkbox" checked />
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Pond actions -->
+      <div class="action-row">
+        <button id="btn-feed-all" type="button" class="action-btn primary">Feed All</button>
+        <button id="btn-reset-pond" type="button" class="action-btn">Reset Pond</button>
+      </div>
+
+      <p class="panel-hint">Click to feed &middot; Double-click or Space for handful</p>
+    </div>
+  </aside>
+
+  <script src="./app.js"></script>
   <script src="../../shared/back-btn.js"></script>
 </body>
 </html>

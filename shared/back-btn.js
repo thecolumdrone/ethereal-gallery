@@ -1,5 +1,6 @@
 (() => {
   if (document.getElementById("gallery-back-host")) return;
+  if (new URLSearchParams(location.search).get("preview") === "1") return;
 
   const host = document.createElement("div");
   host.id = "gallery-back-host";

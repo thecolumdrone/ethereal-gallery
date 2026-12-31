@@ -1,6 +1,21 @@
 // Fallback manifest used only if opened directly via file:// where fetch() is blocked by CORS.
 const FALLBACK_PROJECTS = [
   {
+    "slug": "koi-pond",
+    "title": "Procedural Koi Pond",
+    "subtitle": "12-joint IK spine simulation with river stones, caustics, ripples & feeding.",
+    "tags": [
+      "Canvas 2D",
+      "IK Spine",
+      "Procedural"
+    ],
+    "date": "2026-12",
+    "accent": "#68b5a8",
+    "accent2": "#ff6b4a",
+    "artType": "koi",
+    "live": true
+  },
+  {
     "slug": "sakura-pagoda",
     "title": "Sakura Pagoda",
     "subtitle": "128³ procedural Gojū-no-tō voxel diorama with baked AO, koi pond & falling petals.",
@@ -13,104 +28,7 @@ const FALLBACK_PROJECTS = [
     "accent": "#f472b6",
     "accent2": "#fbbf24",
     "artType": "voxel",
-    "thumb": "projects/sakura-pagoda/thumb.jpg",
-    "preview": "projects/sakura-pagoda/preview.mp4"
-  },
-  {
-    "slug": "koi-pond",
-    "title": "Procedural Koi Pond",
-    "subtitle": "16-joint kinematic spine simulation with interactive ripples & feeding.",
-    "tags": [
-      "Canvas 2D",
-      "IK Spine",
-      "Procedural"
-    ],
-    "date": "2026-12",
-    "accent": "#ff6b4a",
-    "accent2": "#2dd4bf",
-    "artType": "koi",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "voxel-isometric",
-    "title": "Voxel Isometric World",
-    "subtitle": "Instanced voxel diorama with baked AO, drifting petals & camera presets.",
-    "tags": [
-      "Three.js",
-      "Voxel",
-      "InstancedMesh"
-    ],
-    "date": "2026-12",
-    "accent": "#f472b6",
-    "accent2": "#fbbf24",
-    "artType": "voxel",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "ascii-3d-projection",
-    "title": "3D ASCII Projection",
-    "subtitle": "Real-time luminance-mapped 3D geometry projected onto a character grid.",
-    "tags": [
-      "WebGL",
-      "Shader",
-      "ASCII"
-    ],
-    "date": "2026-12",
-    "accent": "#34d399",
-    "accent2": "#38bdf8",
-    "artType": "ascii",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "glb-fish-3d",
-    "title": "GLB Fish Moving 3D",
-    "subtitle": "Draco-compressed 3D aquatic models with skeletal vertex wave shaders.",
-    "tags": [
-      "Three.js",
-      "GLB",
-      "Animation"
-    ],
-    "date": "2026-12",
-    "accent": "#38bdf8",
-    "accent2": "#818cf8",
-    "artType": "fish3d",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "boids-murmuration",
-    "title": "3D Boids Murmuration",
-    "subtitle": "Emergent flocking dynamics with trails and spatial repulsion fields.",
-    "tags": [
-      "Three.js",
-      "Boids",
-      "Simulation"
-    ],
-    "date": "2026-12",
-    "accent": "#a78bfa",
-    "accent2": "#f472b6",
-    "artType": "boids",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "procedural-python",
-    "title": "Procedural Serpent",
-    "subtitle": "Multi-segment undulating spine rig with interactive steering physics.",
-    "tags": [
-      "Canvas 2D",
-      "Kinematics",
-      "Physics"
-    ],
-    "date": "2026-12",
-    "accent": "#a3e635",
-    "accent2": "#14b8a6",
-    "artType": "serpent",
-    "thumb": "",
-    "preview": ""
+    "live": true
   }
 ];
 
@@ -189,6 +107,7 @@ function syncNavLock() {
 function animateTo(nextTarget) {
   if (isAnimating()) return;
   const target = Math.round(nextTarget);
+  const dist = Math.abs(target - state.pos);
   state.targetPos = target;
 
   // Trigger title morph, accent glow & astrolabe shift immediately on Frame 1
@@ -200,7 +119,6 @@ function animateTo(nextTarget) {
     }
   }
 
-  const dist = Math.abs(target - state.pos);
   if (dist < 0.001) {
     state.tween.active = false;
     state.pos = target;
@@ -634,40 +552,163 @@ function getProceduralCover(proj) {
   return off;
 }
 
-function createMediaNode(proj) {
+// Minimal ivory rune spinner placeholder (matches the gallery astrolabe, 0ms JS loop)
+function attachRuneLoader(wrap) {
+  const loader = document.createElement("div");
+  loader.className = "rune-loader";
+  loader.setAttribute("aria-hidden", "true");
+  loader.innerHTML = `
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="rune-loader-ring">
+        <circle cx="32" cy="32" r="24" stroke="rgba(244, 239, 230, 0.22)" stroke-width="1" stroke-dasharray="14 8" />
+        <circle cx="32" cy="8" r="1.4" fill="rgba(248, 244, 236, 0.72)" />
+        <circle cx="32" cy="56" r="1.1" fill="rgba(248, 244, 236, 0.35)" />
+      </g>
+      <g class="rune-loader-diamond">
+        <polygon points="32,16 44,32 32,48 20,32" stroke="rgba(244, 239, 230, 0.34)" stroke-width="1" />
+        <polygon points="32,26 36,32 32,38 28,32" fill="rgba(248, 244, 236, 0.52)" />
+      </g>
+    </svg>
+  `;
+  wrap.appendChild(loader);
+
+  return () => {
+    if (!loader.isConnected || loader.classList.contains("is-hidden")) return;
+    loader.classList.add("is-hidden");
+    setTimeout(() => loader.remove(), 480);
+  };
+}
+
+function createMediaNode(proj, allowLive = true) {
   const wrap = document.createElement("div");
   wrap.className = "card-media";
 
-  const srcCanvas = getProceduralCover(proj);
-  const canvas = document.createElement("canvas");
-  canvas.width = srcCanvas.width;
-  canvas.height = srcCanvas.height;
-  canvas.getContext("2d").drawImage(srcCanvas, 0, 0);
-  wrap.appendChild(canvas);
-
-  if (proj.thumb) {
-    const img = document.createElement("img");
-    img.src = proj.thumb;
-    img.alt = proj.title;
-    img.loading = "lazy";
-    img.style.position = "absolute";
-    img.style.inset = "0";
-    img.onerror = () => img.remove();
-    wrap.appendChild(img);
+  let stopPlaceholder = null;
+  if (proj.live) {
+    stopPlaceholder = attachRuneLoader(wrap);
+  } else {
+    const srcCanvas = getProceduralCover(proj);
+    const canvas = document.createElement("canvas");
+    canvas.width = srcCanvas.width;
+    canvas.height = srcCanvas.height;
+    canvas.getContext("2d").drawImage(srcCanvas, 0, 0);
+    wrap.appendChild(canvas);
   }
 
-  if (proj.preview) {
-    const video = document.createElement("video");
-    video.src = proj.preview;
-    if (proj.thumb) video.poster = proj.thumb;
-    video.muted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    wrap.appendChild(video);
+  if (allowLive && proj.live) {
+    const liveWrap = document.createElement("div");
+    liveWrap.className = "card-live-preview";
+
+    const iframe = document.createElement("iframe");
+    iframe.title = `${proj.title} live preview`;
+    iframe.setAttribute("tabindex", "-1");
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.src = `${projectUrl(proj.slug)}?preview=1`;
+    iframe.addEventListener("load", () => {
+      const delay = proj.slug === "sakura-pagoda" ? 380 : 100;
+      setTimeout(() => {
+        if (liveWrap.isConnected) {
+          liveWrap.classList.add("is-visible");
+          if (stopPlaceholder) stopPlaceholder();
+        }
+      }, delay);
+    });
+
+    liveWrap.appendChild(iframe);
+    wrap.appendChild(liveWrap);
   }
 
   return wrap;
+}
+
+function scaleLivePreviews() {
+  document.querySelectorAll(".card-live-preview").forEach((wrap) => {
+    const iframe = wrap.querySelector("iframe");
+    if (!iframe) return;
+    const cardW = wrap.clientWidth || wrap.parentElement?.clientWidth || 480;
+    if (cardW > 0) iframe.style.transform = `scale(${(cardW / 1280).toFixed(4)})`;
+  });
+}
+
+function setGridFramesVisible(visible) {
+  gridContainerEl.querySelectorAll(".card-live-preview iframe").forEach((iframe) => {
+    notifyFrameVisibility(iframe, visible);
+  });
+}
+
+function mountSlotIframe(slot) {
+  const proj = state.projects[slot.projIdx];
+  if (!proj || !proj.live || slot.iframe) return;
+  const media = slot.el.querySelector(".card-media");
+  if (!media) return;
+
+  let stopLoader = slot.stopLoader || null;
+  if (!stopLoader) {
+    stopLoader = attachRuneLoader(media);
+    slot.stopLoader = stopLoader;
+  }
+
+  const liveWrap = document.createElement("div");
+  liveWrap.className = "card-live-preview";
+
+  const iframe = document.createElement("iframe");
+  iframe.title = `${proj.title} live preview`;
+  iframe.setAttribute("tabindex", "-1");
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.src = `${projectUrl(proj.slug)}?preview=1`;
+
+  const cardW = slot.el.clientWidth || 480;
+  iframe.style.transform = `scale(${(cardW / 1280).toFixed(4)})`;
+
+  iframe.addEventListener("load", () => {
+    if (slot.iframe !== iframe) return;
+    const delay = proj.slug === "sakura-pagoda" ? 380 : 100;
+    setTimeout(() => {
+      if (slot.iframe === iframe && liveWrap.isConnected) {
+        liveWrap.classList.add("is-visible");
+        if (slot.stopLoader) {
+          slot.stopLoader();
+          slot.stopLoader = null;
+        }
+        // Keep paused if viewer/grid is open or slot has left front 3
+        const shouldPlay = !viewerOpen && state.view === "ring" && slot.isFront;
+        slot.playing = shouldPlay;
+        notifyFrameVisibility(iframe, shouldPlay);
+      }
+    }, delay);
+  });
+
+  liveWrap.appendChild(iframe);
+  media.appendChild(liveWrap);
+  slot.liveWrap = liveWrap;
+  slot.iframe = iframe;
+  slot.playing = true;
+}
+
+function unmountSlotIframe(slot) {
+  if (slot.liveWrap) {
+    slot.liveWrap.remove();
+    slot.liveWrap = null;
+  }
+  slot.iframe = null;
+  slot.playing = false;
+  // Restore subtle rune loader if slot rotates back into view later
+  const proj = state.projects[slot.projIdx];
+  const media = slot.el.querySelector(".card-media");
+  if (proj && proj.live && media && !slot.stopLoader) {
+    slot.stopLoader = attachRuneLoader(media);
+  }
+}
+
+function setPreviewFramesVisible(visible) {
+  for (const slot of state.slots) {
+    if (!slot.iframe) continue;
+    const shouldPlay = visible && slot.isFront;
+    if (slot.playing !== shouldPlay) {
+      slot.playing = shouldPlay;
+      notifyFrameVisibility(slot.iframe, shouldPlay);
+    }
+  }
 }
 
 const renderTagsInline = (tags) =>
@@ -689,17 +730,24 @@ function computeRingGeometry() {
   state.radius = Math.max(360, Math.round((cardW + gap) / (2 * Math.tan(Math.PI / SLOT_COUNT))));
   ringEl.style.transform = `translateZ(${-state.radius}px)`;
   updateSlots();
+  scaleLivePreviews();
 }
 
 function hydrateSlot(slot, projIdx) {
   const proj = state.projects[projIdx];
   if (!proj || slot.projIdx === projIdx) return;
   slot.projIdx = projIdx;
+  slot.iframe = null;
+  slot.liveWrap = null;
+  slot.stopLoader = null;
+  slot.playing = false;
   slot.el.style.setProperty("--card-accent", proj.accent);
 
   const oldMedia = slot.el.querySelector(".card-media");
   if (oldMedia) oldMedia.remove();
-  slot.el.appendChild(createMediaNode(proj));
+  // Create lightweight shell only; live iframe is mounted lazily for the 3 front slots
+  const media = createMediaNode(proj, false);
+  slot.el.appendChild(media);
 }
 
 function buildRingSlots() {
@@ -710,16 +758,18 @@ function buildRingSlots() {
     const card = document.createElement("article");
     card.className = "card-3d";
 
-    const slot = { index: s, el: card, projIdx: -1, offset: 0 };
+    const slot = {
+      index: s,
+      el: card,
+      projIdx: -1,
+      offset: 0,
+      isFront: false,
+      iframe: null,
+      liveWrap: null,
+      stopLoader: null,
+      playing: false
+    };
 
-    card.addEventListener("mouseenter", () => {
-      const v = card.querySelector("video");
-      if (v) v.play().catch(() => {});
-    });
-    card.addEventListener("mouseleave", () => {
-      const v = card.querySelector("video");
-      if (v) v.pause();
-    });
     card.addEventListener("click", () => {
       if (state.dragMoved) return;
       const steps = Math.round(slot.offset);
@@ -751,7 +801,7 @@ function ensureGridBuilt() {
       e.preventDefault();
       openProject(proj.slug);
     });
-    gCard.appendChild(createMediaNode(proj));
+    gCard.appendChild(createMediaNode(proj, true));
 
     const body = document.createElement("div");
     body.className = "grid-card-body";
@@ -768,38 +818,19 @@ function ensureGridBuilt() {
     `;
     gCard.appendChild(body);
 
-    gCard.addEventListener("mouseenter", () => {
-      const v = gCard.querySelector("video");
-      if (v) v.play().catch(() => {});
-    });
-    gCard.addEventListener("mouseleave", () => {
-      const v = gCard.querySelector("video");
-      if (v) v.pause();
-    });
-
     gridContainerEl.appendChild(gCard);
   });
-}
-
-function syncActiveVideos() {
-  for (const slot of state.slots) {
-    const v = slot.el.querySelector("video");
-    if (!v) continue;
-    const shouldPlay = !viewerOpen && state.view === "ring" && slot.el.classList.contains("is-active");
-    if (shouldPlay) {
-      if (v.paused) v.play().catch(() => {});
-    } else if (!v.paused) {
-      v.pause();
-    }
-  }
 }
 
 function updateSlots() {
   const n = state.projects.length;
   if (n === 0 || state.slots.length === 0) return;
 
+  // Endless windowed 3D ring — infinite loop illusion works seamlessly even for 1 or 2 items.
+  // Optimization: only the 3 visible front slots (.is-front) render/play live iframes.
   for (let s = 0; s < SLOT_COUNT; s++) {
     const slot = state.slots[s];
+    slot.el.style.display = "";
     // Continuous offset in [-HALF_SLOTS, +HALF_SLOTS)
     const offset = mod(s - state.pos + HALF_SLOTS, SLOT_COUNT) - HALF_SLOTS;
     const vIdx = Math.round(state.pos + offset);
@@ -816,8 +847,31 @@ function updateSlots() {
     slot.el.style.opacity = absOff <= 1.85 ? "1" : String(Math.max(0, 1 - (absOff - 1.85) / 0.65));
     slot.el.style.pointerEvents = absOff < 1.8 ? "auto" : "none";
     slot.el.classList.toggle("is-active", absOff < 0.35);
+
+    const isFront = absOff < 1.35;
+    if (isFront !== slot.isFront) {
+      slot.isFront = isFront;
+      slot.el.classList.toggle("is-front", isFront);
+    }
+
+    if (isFront) {
+      if (!slot.iframe) mountSlotIframe(slot);
+      const shouldPlay = !viewerOpen && state.view === "ring";
+      if (slot.iframe && slot.playing !== shouldPlay) {
+        slot.playing = shouldPlay;
+        notifyFrameVisibility(slot.iframe, shouldPlay);
+      }
+    } else if (slot.iframe) {
+      // Immediately pause off-screen slots; unmount completely once hidden behind the camera
+      if (slot.playing) {
+        slot.playing = false;
+        notifyFrameVisibility(slot.iframe, false);
+      }
+      if (absOff > 2.2) {
+        unmountSlotIframe(slot);
+      }
+    }
   }
-  syncActiveVideos();
 }
 
 function buildGallery() {
@@ -826,6 +880,7 @@ function buildGallery() {
   buildRingSlots();
   computeRingGeometry();
   updateHUD(0);
+  syncNavLock();
 }
 
 // Manim-inspired TransformMatchingGlyphs title rearrangement
@@ -1163,7 +1218,8 @@ function openProject(slug, pushHash = true) {
 
   activeSlug = slug;
   viewerOpen = true;
-  syncActiveVideos();
+  setPreviewFramesVisible(false);
+  setGridFramesVisible(false);
   viewerEl.classList.add("is-open");
   viewerEl.setAttribute("aria-hidden", "false");
   document.body.classList.add("viewer-open");
@@ -1179,7 +1235,7 @@ function closeProject(updateHash = true) {
   }
   activeSlug = null;
   viewerOpen = false;
-  syncActiveVideos();
+  setPreviewFramesVisible(state.view === "ring");
   viewerEl.classList.remove("is-open");
   viewerEl.setAttribute("aria-hidden", "true");
   document.body.classList.remove("viewer-open");
@@ -1236,7 +1292,17 @@ window.addEventListener("keydown", (e) => {
 function setView(mode) {
   state.view = mode;
   const isGrid = mode === "grid";
-  if (isGrid) ensureGridBuilt();
+  if (isGrid) {
+    setPreviewFramesVisible(false);
+  setGridFramesVisible(false);
+    ensureGridBuilt();
+    setGridFramesVisible(true);
+    requestAnimationFrame(scaleLivePreviews);
+  } else if (!viewerOpen) {
+    setGridFramesVisible(false);
+    setPreviewFramesVisible(true);
+    requestAnimationFrame(scaleLivePreviews);
+  }
   carouselViewEl.classList.toggle("hidden", isGrid);
   gridViewEl.classList.toggle("hidden", !isGrid);
   document.body.classList.toggle("grid-active", isGrid);
@@ -1267,8 +1333,8 @@ let curRgb1 = [255, 107, 74];
 let curRgb2 = [45, 212, 191];
 
 function resizeBg() {
-  bw = bgCanvas.width = window.innerWidth * Math.min(window.devicePixelRatio, 2);
-  bh = bgCanvas.height = window.innerHeight * Math.min(window.devicePixelRatio, 2);
+  bw = bgCanvas.width = window.innerWidth;
+  bh = bgCanvas.height = window.innerHeight;
 }
 resizeBg();
 window.addEventListener("resize", resizeBg);

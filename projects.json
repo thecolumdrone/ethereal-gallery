@@ -1,5 +1,20 @@
 [
   {
+    "slug": "koi-pond",
+    "title": "Procedural Koi Pond",
+    "subtitle": "12-joint IK spine simulation with river stones, caustics, ripples & feeding.",
+    "tags": [
+      "Canvas 2D",
+      "IK Spine",
+      "Procedural"
+    ],
+    "date": "2026-12",
+    "accent": "#68b5a8",
+    "accent2": "#ff6b4a",
+    "artType": "koi",
+    "live": true
+  },
+  {
     "slug": "sakura-pagoda",
     "title": "Sakura Pagoda",
     "subtitle": "128³ procedural Gojū-no-tō voxel diorama with baked AO, koi pond & falling petals.",
@@ -12,103 +27,6 @@
     "accent": "#f472b6",
     "accent2": "#fbbf24",
     "artType": "voxel",
-    "thumb": "projects/sakura-pagoda/thumb.jpg",
-    "preview": "projects/sakura-pagoda/preview.mp4"
-  },
-  {
-    "slug": "koi-pond",
-    "title": "Procedural Koi Pond",
-    "subtitle": "16-joint kinematic spine simulation with interactive ripples & feeding.",
-    "tags": [
-      "Canvas 2D",
-      "IK Spine",
-      "Procedural"
-    ],
-    "date": "2026-12",
-    "accent": "#ff6b4a",
-    "accent2": "#2dd4bf",
-    "artType": "koi",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "voxel-isometric",
-    "title": "Voxel Isometric World",
-    "subtitle": "Instanced voxel diorama with baked AO, drifting petals & camera presets.",
-    "tags": [
-      "Three.js",
-      "Voxel",
-      "InstancedMesh"
-    ],
-    "date": "2026-12",
-    "accent": "#f472b6",
-    "accent2": "#fbbf24",
-    "artType": "voxel",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "ascii-3d-projection",
-    "title": "3D ASCII Projection",
-    "subtitle": "Real-time luminance-mapped 3D geometry projected onto a character grid.",
-    "tags": [
-      "WebGL",
-      "Shader",
-      "ASCII"
-    ],
-    "date": "2026-12",
-    "accent": "#34d399",
-    "accent2": "#38bdf8",
-    "artType": "ascii",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "glb-fish-3d",
-    "title": "GLB Fish Moving 3D",
-    "subtitle": "Draco-compressed 3D aquatic models with skeletal vertex wave shaders.",
-    "tags": [
-      "Three.js",
-      "GLB",
-      "Animation"
-    ],
-    "date": "2026-12",
-    "accent": "#38bdf8",
-    "accent2": "#818cf8",
-    "artType": "fish3d",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "boids-murmuration",
-    "title": "3D Boids Murmuration",
-    "subtitle": "Emergent flocking dynamics with trails and spatial repulsion fields.",
-    "tags": [
-      "Three.js",
-      "Boids",
-      "Simulation"
-    ],
-    "date": "2026-12",
-    "accent": "#a78bfa",
-    "accent2": "#f472b6",
-    "artType": "boids",
-    "thumb": "",
-    "preview": ""
-  },
-  {
-    "slug": "procedural-python",
-    "title": "Procedural Serpent",
-    "subtitle": "Multi-segment undulating spine rig with interactive steering physics.",
-    "tags": [
-      "Canvas 2D",
-      "Kinematics",
-      "Physics"
-    ],
-    "date": "2026-12",
-    "accent": "#a3e635",
-    "accent2": "#14b8a6",
-    "artType": "serpent",
-    "thumb": "",
-    "preview": ""
+    "live": true
   }
 ]

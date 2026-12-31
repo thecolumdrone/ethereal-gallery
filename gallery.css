@@ -215,12 +215,11 @@ body.grid-active {
 }
 
 .astro-rune {
-  stroke: rgba(246, 241, 232, 0.34);
+  stroke: rgba(246, 241, 232, 0.40);
   stroke-width: 1.35;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
-  filter: drop-shadow(0 0 3px rgba(248, 244, 236, 0.22));
   transition: stroke 1.2s ease;
 }
 
@@ -254,12 +253,10 @@ body.grid-active {
 .astro-glint-trail {
   stroke: url(#astro-glint-grad);
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(248, 244, 236, 0.55));
 }
 
 .astro-glint-spark {
-  fill: rgba(255, 252, 245, 0.88);
-  filter: drop-shadow(0 0 8px rgba(255, 252, 245, 0.7));
+  fill: rgba(255, 252, 245, 0.92);
   animation: astro-glint-pulse 4.8s ease-in-out infinite;
 }
 
@@ -343,9 +340,7 @@ body.grid-active {
   letter-spacing: 0;
   white-space: pre;
   will-change: transform, opacity;
-  text-shadow:
-    0 2px 28px rgba(7, 8, 15, 0.85),
-    0 0 36px color-mix(in srgb, var(--accent) 24%, transparent);
+  text-shadow: 0 2px 10px rgba(7, 8, 15, 0.65);
 }
 
 .crown-rule {
@@ -392,18 +387,18 @@ body.grid-active {
   overflow: hidden;
   background: rgba(14, 17, 30, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   cursor: pointer;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
+  transition: border-color 0.3s ease, opacity 0.3s ease;
 }
 
 .card-3d.is-active {
   border-color: rgba(255, 255, 255, 0.38);
   box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.72),
-    0 0 46px color-mix(in srgb, var(--card-accent, #ffffff) 28%, transparent);
+    0 22px 48px rgba(0, 0, 0, 0.64),
+    0 0 28px color-mix(in srgb, var(--card-accent, #ffffff) 22%, transparent);
 }
 
 .card-media {
@@ -414,7 +409,6 @@ body.grid-active {
 }
 
 .card-media img,
-.card-media video,
 .card-media canvas {
   width: 100%;
   height: 100%;
@@ -422,16 +416,65 @@ body.grid-active {
   display: block;
 }
 
-.card-media video {
+/* Minimal ivory rune spinner placeholder (matches the gallery astrolabe, 0ms JS) */
+.rune-loader {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.35s ease;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--card-accent, #f4efe6) 14%, transparent), #0b0f1b 70%);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s ease;
 }
 
-.card-3d.is-active .card-media video,
-.grid-card:hover .card-media video {
+.rune-loader.is-hidden {
+  opacity: 0;
+}
+
+.rune-loader svg {
+  width: 56px;
+  height: 56px;
+  overflow: visible;
+}
+
+.rune-loader-ring {
+  transform-origin: 32px 32px;
+  animation: rune-spin 9s linear infinite;
+}
+
+.rune-loader-diamond {
+  transform-origin: 32px 32px;
+  animation: rune-spin 5.5s linear infinite reverse;
+}
+
+@keyframes rune-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Persistent live HTML preview iframe */
+.card-live-preview {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: transparent;
+}
+
+.card-live-preview.is-visible {
   opacity: 1;
+}
+
+.card-live-preview iframe {
+  width: 1280px;
+  height: 720px;
+  border: 0;
+  display: block;
+  pointer-events: none;
+  transform-origin: top left;
 }
 
 /* Bottom Inscription Bar */

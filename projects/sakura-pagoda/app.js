@@ -904,8 +904,13 @@
   const clock = new THREE.Clock();
   const dummy = new THREE.Object3D();
 
-  const DEFAULT_CAM_POS = new THREE.Vector3(108, 86, 126);
-  const DEFAULT_TARGET = new THREE.Vector3(0, 40, 0);
+  const IS_PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
+  const DEFAULT_CAM_POS = IS_PREVIEW
+    ? new THREE.Vector3(160, 118, 192)
+    : new THREE.Vector3(108, 86, 126);
+  const DEFAULT_TARGET = IS_PREVIEW
+    ? new THREE.Vector3(0, 58, 0)
+    : new THREE.Vector3(0, 40, 0);
 
   function createWebGLRendererSafe() {
     const attempts = [
